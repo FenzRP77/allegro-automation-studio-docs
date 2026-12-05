@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dokumentacja prywatnej integracji Allegro Automation Studio z Allegro REST API.">
+  <title>Allegro Automation Studio — dokumentacja integracji</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 100%/1.65 system-ui, sans-serif;
+      color: #edeaf4;
+      background: #17151e;
+    }
+    body { margin: 0; }
+    header, main { width: min(52rem, calc(100% - 2rem)); margin: auto; }
+    header { padding: clamp(2.5rem, 8vw, 5rem) 0 1.5rem; }
+    h1 { font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -.035em; }
+    h1, h2 { line-height: 1.15; margin: 0 0 .8rem; }
+    h2 { font-size: 1.45rem; }
+    p { margin: .6rem 0; }
+    nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1.5rem; }
+    a { color: #cfbaff; text-underline-offset: .16em; }
+    a:focus-visible { outline: 2px solid #cfbaff; outline-offset: .25rem; }
+    section { border-top: 1px solid #454052; padding: 1.5rem 0; }
+    main { padding-bottom: 2.5rem; }
+    ul, ol { padding-left: 1.3rem; }
+    li + li { margin-top: .35rem; }
+    table { border-collapse: collapse; width: 100%; }
+    caption { text-align: left; font-weight: 600; margin-bottom: .65rem; }
+    th, td { padding: .65rem .5rem; text-align: left; vertical-align: top; border-bottom: 1px solid #454052; }
+    code { color: #e1d3fd; overflow-wrap: anywhere; }
+    .contact { color: #fff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Allegro Automation Studio</h1>
+    <p>Dokumentacja prywatnej integracji z Allegro REST API</p>
+    <nav aria-label="Spis treści">
+      <a href="#funkcje">Funkcje</a>
+      <a href="#polaczenie">Autoryzacja</a>
+      <a href="#uprawnienia">Uprawnienia</a>
+      <a href="#bezpieczenstwo">Bezpieczeństwo</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="cel">
+      <h2 id="cel">Cel aplikacji</h2>
+      <p>Studio jest lokalną aplikacją Windows do przygotowywania i obsługi ofert na własnym koncie sprzedawcy. Łączy katalog produktów, materiały ofertowe i kalkulację rentowności z danymi ofert oraz ustawieniami sprzedaży pobieranymi z Allegro. Jest przeznaczone do użytku własnego właściciela integracji.</p>
+    </section>
+    <section aria-labelledby="funkcje">
+      <h2 id="funkcje">Funkcje integracji</h2>
+      <ul>
+        <li>Pobieranie własnych ofert, odczyt cen, stanów i statusów oraz ręczne wiązanie ofert z kartami produktów w Studio.</li>
+        <li>Wyszukiwanie produktów katalogowych i odczyt wymagań kategorii. Przygotowanie szkiców z użyciem ustawień sprzedaży konta.</li>
+        <li>Przesyłanie zatwierdzonych zdjęć, tworzenie i edycja nieaktywnych szkiców oraz odczyt wyników zleconych operacji.</li>
+        <li>Publikacja po potwierdzeniu sprzedawcy. Aktualizacja cen i dostępności oraz zakończenie lub wznowienie ofert w zakresie obsługiwanym przez Allegro.</li>
+      </ul>
+    </section>
+    <section aria-labelledby="polaczenie">
+      <h2 id="polaczenie">Połączenie konta przez OAuth 2.0 Device Flow</h2>
+      <ol>
+        <li>W Studio wybierz <strong>Allegro → Konfiguracja konta</strong>, ustaw właściwe środowisko i zapisz Client ID oraz sekret aplikacji.</li>
+        <li>Po kliknięciu <strong>Połącz konto</strong> Studio pobiera kod urządzenia i otwiera stronę weryfikacyjną Allegro w systemowej przeglądarce. Dane logowania wpisujesz na stronie Allegro.</li>
+        <li>Po potwierdzeniu dostępu Studio odbiera tokeny i odczytuje identyfikator oraz login konta. Token dostępu jest odświeżany przy kolejnych operacjach, gdy jest to potrzebne.</li>
+      </ol>
+      <p>Aplikacja obsługuje oddzielne konfiguracje testową i produkcyjną. Dostęp do konta można usunąć ze Studio przyciskiem <strong>Rozłącz konto</strong>, który usuwa lokalnie zapisane tokeny.</p>
+    </section>
+    <section aria-labelledby="uprawnienia">
+      <h2 id="uprawnienia">Uprawnienia OAuth</h2>
+      <table>
+        <caption>Zakresy żądane przez Studio i ich zastosowanie</caption>
+        <thead>
+          <tr><th scope="col">Uprawnienie</th><th scope="col">Funkcja</th><th scope="col">Dane lub operacje</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>allegro:api:profile:read</code></th><td>Połączenie konta</td><td>Odczyt identyfikatora i loginu autoryzowanego konta.</td></tr>
+          <tr><th scope="row"><code>allegro:api:sale:offers:read</code></th><td>Import ofert i praca z katalogiem</td><td>Odczyt własnych ofert i ich statusów oraz wyszukiwanie danych produktów z katalogu.</td></tr>
+          <tr><th scope="row"><code>allegro:api:sale:offers:write</code></th><td>Obsługa szkiców i ofert</td><td>Przesyłanie zdjęć, tworzenie i edycja szkiców, zmiana ceny i stanu, zatwierdzona publikacja, zakończenie i wznowienie ofert.</td></tr>
+          <tr><th scope="row"><code>allegro:api:sale:settings:read</code></th><td>Odczyt ustawień sprzedaży</td><td>Pobieranie konfiguracji dostawy, zwrotów, reklamacji i gwarancji do użycia w formularzu oferty.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section aria-labelledby="bezpieczenstwo">
+      <h2 id="bezpieczenstwo">Dostęp i bezpieczeństwo danych</h2>
+      <ul>
+        <li>Dostęp do aplikacji i jej lokalnych danych zależy od konta Windows oraz uprawnień do plików. Katalog, pobrane dane ofert i historia operacji są przechowywane w SQLite w profilu użytkownika.</li>
+        <li>Sekret aplikacji oraz tokeny OAuth są szyfrowane mechanizmem Electron <code>safeStorage</code> wykorzystującym ochronę danych Windows. Ochrona pozostałych danych katalogu i kopii zależy od uprawnień do ich folderów.</li>
+        <li>Komunikacja z API, serwerami autoryzacji i przesyłania zdjęć korzysta z HTTPS i oficjalnych domen wybranego środowiska. Sekret i tokeny pozostają w procesie głównym. Interfejs działa w piaskownicy z izolacją kontekstu.</li>
+        <li>Studio przypisuje operacje do konta i środowiska. Publikacja produkcyjna wymaga potwierdzenia w systemowym oknie. Eksport diagnostyczny pomija sekrety i tokeny, a wbudowany mechanizm kopii usuwa je z migawki SQLite.</li>
+      </ul>
+    </section>
+    <section aria-labelledby="kontakt">
+      <h2 id="kontakt">Kontakt techniczny</h2>
+      <p>Kontakt z osobą odpowiedzialną za konfigurację oraz działanie integracji.</p>
+      <p class="contact"><!-- Uzupełnij przed publikacją -->[WSTAW_ADRES_EMAIL]</p>
+    </section>
+  </main>
+</body>
+</html>
